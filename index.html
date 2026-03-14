@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pixel Icon</title>
+
+<style>
+
+:root{
+  --grid-cols:40;
+  --grid-rows:24;
+  --cell-size:20px;
+  --line-color:#000;
+  --line-width:1px;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  background:#ffffff;
+  color:#111;
+  display:flex;
+  justify-content:center;
+  padding:24px;
+}
+
+.app{
+  width:900px;
+  max-width:100%;
+  background:#fff;
+  border:1px solid #111;
+  padding:20px;
+  box-shadow:4px 4px 0 #000;
+}
+
+h1{
+  margin:0 0 16px;
+  font-size:26px;
+}
+
+.hint{
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:12px;
+}
+
+.workspace{
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+}
+
+.tool-icon{
+  width:18px;
+  height:18px;
+  image-rendering:pixelated;
+}
+
+.toolbar button.active .tool-icon{
+  filter: invert(1);
+}
+
+.toolbar button:active .tool-icon{
+  filter: invert(1);
+}
+
+.toolbar{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+button{
+  padding:10px 14px;
+  border:1px solid #111;
+  background:#fff;
+  font-family:inherit;
+  font-size:14px;
+  cursor:pointer;
+  border-radius:0;
+  color:#111;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.toolbar button:hover{
+  background:#eee;
+  box-shadow:3px 3px 0 #000;
+  transform:translate(-1px,-1px);
+}
+
+.toolbar button:active{
+  background:#111;
+  color:#fff;
+  transform:translate(1px,1px);
+  box-shadow:1px 1px 0 #000;
+}
+
+button.active{
+  background:#111;
+  color:#fff;
+}
+
+.toolbar button.active:hover{
+  background:#111;
+  color:#fff;
+  box-shadow:3px 3px 0 #000;
+  transform:translate(-1px,-1px);
+}
+
+button.flash{
+  background:#00cfd1;
+  color:#111;
+}
+
+.grid-wrap{
+  flex:1;
+  overflow:auto;
+  user-select:none;
+  touch-action:none;
+}
+
+.grid-shell{
+  transform-origin:top left;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(var(--grid-cols),var(--cell-size));
+  grid-template-rows:repeat(var(--grid-rows),var(--cell-size));
+  width:calc(var(--grid-cols) * var(--cell-size) + var(--line-width));
+  height:calc(var(--grid-rows) * var(--cell-size) + var(--line-width));
+  border-top:var(--line-width) solid var(--line-color);
+  border-left:var(--line-width) solid var(--line-color);
+}
+
+.cell{
+  width:var(--cell-size);
+  height:var(--cell-size);
+  border-right:var(--line-width) solid var(--line-color);
+  border-bottom:var(--line-width) solid var(--line-color);
+  background:transparent;
+  padding:0;
+  margin:0;
+  appearance:none;
+  border-radius:0;
+  box-shadow:none !important;
+  outline:none;
+}
+
+.cell:hover,
+.cell:active,
+.cell:focus{
+  background:transparent;
+  box-shadow:none;
+  transform:none;
+}
+
+.cell.filled{
+  background:#000;
+}
+
+.preview-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.5);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.preview-modal.hidden{
+  display:none;
+}
+
+.preview-panel{
+  background:#fff;
+  border:1px solid #111;
+  padding:16px;
+  box-shadow:4px 4px 0 #000;
+}
+
+.preview-stage{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  background:#ffffff;
+}
+
+.preview-stage img{
+  background:#ffffff;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  width:min(80vw,640px);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<h1>Pixel Icon</h1>
+
+<div class="hint">
+<strong>Aufgabe:</strong> Gestalte ein Icon für dich.
+</div>
+
+<div class="workspace">
+
+<div class="toolbar">
+<button id="drawBtn" class="active"><img class="tool-icon" src="stift.png" alt="">Stift</button>
+<button id="eraseBtn"><img class="tool-icon" src="radierne.png" alt="">Radiergummi</button>
+<button id="undoBtn"><img class="tool-icon" src="zurück.png" alt="">Zurück</button>
+<button id="clearBtn"><img class="tool-icon" src="alleslöschen.png" alt="">Alles löschen</button>
+<button id="saveBtn"><img class="tool-icon" src="download.png" alt="">Speichern</button>
+</div>
+
+<div class="grid-wrap" id="gridWrap">
+<div class="grid-shell" id="gridShell">
+<div id="grid" class="grid"></div>
+</div>
+</div>
+
+</div>
+
+</div>
+
+<div id="previewModal" class="preview-modal hidden">
+<div class="preview-panel">
+
+<h2>Hier kannst du dein Icon als PNG speichern.</h2>
+<div>
+So geht’s: Lange auf das Icon drücken.<br>
+Dann „In Fotos speichern“ wählen.<br>
+Schau danach in deiner Foto-App, ob das Icon dort erscheint.
+</div>
+
+<div class="preview-stage">
+<img id="previewImage" />
+</div>
+
+<button id="closePreviewBtn">Schließen</button>
+
+</div>
+</div>
+
+<canvas id="exportCanvas" width="2000" height="1200" style="display:none"></canvas>
+
+<script>
+
+const COLS = 40;
+const ROWS = 24;
+const SIZE = COLS * ROWS;
+
+const grid = document.getElementById("grid");
+const gridWrap = document.getElementById("gridWrap");
+const gridShell = document.getElementById("gridShell");
+
+const canvas = document.getElementById("exportCanvas");
+const ctx = canvas.getContext("2d");
+
+const drawBtn = document.getElementById("drawBtn");
+const eraseBtn = document.getElementById("eraseBtn");
+const undoBtn = document.getElementById("undoBtn");
+const clearBtn = document.getElementById("clearBtn");
+const saveBtn = document.getElementById("saveBtn");
+
+const previewModal = document.getElementById("previewModal");
+const previewImage = document.getElementById("previewImage");
+const closePreviewBtn = document.getElementById("closePreviewBtn");
+
+const actionButtons = [undoBtn, clearBtn, saveBtn];
+
+let pixels = Array(SIZE).fill(0);
+let history = [];
+let mode = "draw";
+let drawing = false;
+
+let currentZoom = 1;
+let pinchStartDistance = null;
+let pinchStartZoom = 1;
+
+function buildGrid(){
+
+const frag = document.createDocumentFragment();
+
+for(let i=0;i<SIZE;i++){
+
+const c=document.createElement("button");
+
+c.className="cell";
+c.dataset.i=i;
+
+c.addEventListener("pointerdown",e=>{
+
+drawing=true;
+start(i);
+
+e.preventDefault();
+
+});
+
+frag.appendChild(c);
+
+}
+
+grid.appendChild(frag);
+
+}
+
+function start(i){
+history.push([...pixels]);
+paint(i);
+}
+
+function paint(i){
+
+const value = mode === "draw" ? 1 : 0;
+
+if(pixels[i]===value) return;
+
+pixels[i]=value;
+
+grid.children[i].classList.toggle("filled",value===1);
+
+}
+
+grid.addEventListener("pointermove",e=>{
+
+if(!drawing) return;
+
+const el = document.elementFromPoint(e.clientX,e.clientY);
+
+if(!el || !el.classList.contains("cell")) return;
+
+const i = Number(el.dataset.i);
+
+paint(i);
+
+});
+
+window.addEventListener("pointerup",()=>drawing=false);
+
+function updateButtons(){
+
+drawBtn.classList.toggle("active",mode==="draw");
+eraseBtn.classList.toggle("active",mode==="erase");
+
+}
+
+function flashButton(button){
+  button.classList.add("flash");
+  window.setTimeout(()=>{
+    button.classList.remove("flash");
+    updateButtons();
+  },180);
+}
+
+function resetActionButtonStates(){
+  actionButtons.forEach(button=>button.classList.remove("active","flash"));
+  updateButtons();
+}
+
+drawBtn.onclick=()=>{
+mode="draw";
+resetActionButtonStates();
+updateButtons();
+};
+eraseBtn.onclick=()=>{
+mode="erase";
+resetActionButtonStates();
+updateButtons();
+};
+
+undoBtn.onclick=()=>{
+if(history.length===0) return;
+pixels=history.pop();
+render();
+flashButton(undoBtn);
+};
+
+clearBtn.onclick=()=>{
+history.push([...pixels]);
+pixels=Array(SIZE).fill(0);
+render();
+flashButton(clearBtn);
+};
+
+function render(){
+for(let i=0;i<SIZE;i++){
+grid.children[i].classList.toggle("filled",pixels[i]);
+}
+}
+
+function exportPNG(){
+
+const EXPORT_SCALE = 50;
+
+canvas.width = COLS * EXPORT_SCALE;
+canvas.height = ROWS * EXPORT_SCALE;
+
+ctx.fillStyle = "#ffffff";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+for(let y=0;y<ROWS;y++){
+for(let x=0;x<COLS;x++){
+
+const i = y * COLS + x;
+
+if(pixels[i]){
+ctx.fillStyle = "#000";
+ctx.fillRect(
+  x * EXPORT_SCALE,
+  y * EXPORT_SCALE,
+  EXPORT_SCALE,
+  EXPORT_SCALE
+);
+}
+
+}
+}
+
+return canvas.toDataURL("image/png");
+
+}
+
+saveBtn.onclick=()=>{
+previewImage.src=exportPNG();
+previewModal.classList.remove("hidden");
+flashButton(saveBtn);
+};
+
+closePreviewBtn.onclick=()=>{
+previewModal.classList.add("hidden");
+};
+
+function distance(t1,t2){
+const dx=t1.clientX-t2.clientX;
+const dy=t1.clientY-t2.clientY;
+return Math.hypot(dx,dy);
+}
+
+function applyZoom(){
+currentZoom=Math.max(1,Math.min(3,currentZoom));
+gridShell.style.transform=`scale(${currentZoom})`;
+}
+
+gridWrap.addEventListener("touchstart",e=>{
+if(e.touches.length===2){
+
+pinchStartDistance=distance(e.touches[0],e.touches[1]);
+pinchStartZoom=currentZoom;
+drawing=false;
+
+}
+},{passive:false});
+
+gridWrap.addEventListener("touchmove",e=>{
+
+if(e.touches.length===2){
+
+e.preventDefault();
+
+const d=distance(e.touches[0],e.touches[1]);
+
+currentZoom=pinchStartZoom*(d/pinchStartDistance);
+
+applyZoom();
+
+}
+
+},{passive:false});
+
+gridWrap.addEventListener("touchend",()=>{
+pinchStartDistance=null;
+});
+
+buildGrid();
+updateButtons();
+
+</script>
+
+</body>
+</html>
